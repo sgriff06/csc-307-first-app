@@ -1,8 +1,10 @@
 import express from "express";
+import cors from "cors";
 
 const app = express();
 const port = 8000;
 
+app.use(cors());
 app.use(express.json());
 
 const users = {
@@ -11,25 +13,32 @@ const users = {
     { id: "abc123", name: "Mac", job: "Bouncer" },
     { id: "ppp222", name: "Mac", job: "Professor" },
     { id: "yat999", name: "Dee", job: "Aspring actress" },
-    { id: "zap555", name: "Dennis", job: "Bartender" }
-  ]
+    { id: "zap555", name: "Dennis", job: "Bartender" },
+  ],
 };
 
 // Helpers
 const findUserByName = (name) =>
   users.users_list.filter((user) => user.name === name);
 
-const findUserById = (id) =>
-  users.users_list.find((user) => user.id === id);
+const findUserById = (id) => users.users_list.find((user) => user.id === id);
 
 const findUsersByNameAndJob = (name, job) =>
-  users.users_list.filter(
-    (user) => user.name === name && user.job === job
-  );
+  users.users_list.filter((user) => user.name === name && user.job === job);
+
+const generateId = () => {
+  return Math.random().toString(36).substring(2, 8);
+};
 
 const addUser = (user) => {
-  users.users_list.push(user);
-  return user;
+  const newUser = {
+    id: generateId(),
+    name: user.name,
+    job: user.job,
+  };
+
+  users.users_list.push(newUser);
+  return newUser;
 };
 
 const deleteUserById = (id) => {
@@ -63,8 +72,9 @@ app.get("/users/:id", (req, res) => {
 });
 
 app.post("/users", (req, res) => {
-  addUser(req.body);
-  res.status(200).send();
+  const userToAdd = req.body;
+  const newUser = addUser(userToAdd);
+  res.status(201).send(newUser);
 });
 
 app.delete("/users/:id", (req, res) => {
