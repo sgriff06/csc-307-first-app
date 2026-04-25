@@ -39,7 +39,7 @@ function MyApp() {
       .then((response) => {
         if (response.status === 204) {
           const updated = characters.filter(
-            (character) => character.id !== id
+            (character) => character._id !== id,
           );
           setCharacters(updated);
         } else if (response.status === 404) {
@@ -74,10 +74,7 @@ function MyApp() {
     <div className="container">
       <h1>My First React App</h1>
 
-      <Table
-        characterData={characters}
-        removeCharacter={removeOneCharacter}
-      />
+      <Table characterData={characters} removeCharacter={removeOneCharacter} />
 
       <Form handleSubmit={updateList} />
     </div>
